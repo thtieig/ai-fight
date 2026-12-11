@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every commit (enabled with: git config core.hooksPath tools/hooks).
+# Syntax-checks every extension file and runs the unit tests (well under a second).
+set -e
+cd "$(git rev-parse --show-toplevel)"
+for f in extension/src/*.js extension/adapters/*.js; do node --check "$f"; done
+node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json','utf8'))"
+npm test --silent >/tmp/aif-precommit.log 2>&1 || { tail -40 /tmp/aif-precommit.log; echo "pre-commit: tests failed"; exit 1; }

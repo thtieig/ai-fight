@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Fight</title>
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">⚔</span><h1>AI Fight</h1><span id="version" class="muted"></span></div>
+    <span id="status" class="chip idle" role="status" aria-live="polite">no debate running</span>
+  </header>
+
+  <main>
+    <!-- Ask -->
+    <section class="card ask">
+      <label for="question" class="label">Your question</label>
+      <textarea id="question" rows="5" dir="auto" placeholder="Ask once. ChatGPT and Gemini answer it, then challenge each other's answers until they agree.&#10;Tip: include the facts about you and the format you want (e.g. names, prices, a table)."></textarea>
+      <div id="chats" class="chats">
+        <span class="label">Chats</span>
+        <div class="sides">
+          <div class="side chatgpt" id="c-chatgpt"><span class="dot"></span><b>ChatGPT</b><span class="what">Not opened yet.</span><button type="button" class="ghost small" data-side="chatgpt" hidden>Show</button></div>
+          <div class="side gemini" id="c-gemini"><span class="dot"></span><b>Gemini</b><span class="what">Not opened yet.</span><button type="button" class="ghost small" data-side="gemini" hidden>Show</button></div>
+        </div>
+        <p id="chats-help" class="help" hidden>To change a setting, click Show and change it in that chat; this list updates by itself. Don't minimise these windows. Personalized is one setting for your whole ChatGPT account: if you change it in any ChatGPT window, it changes here too.</p>
+      </div>
+      <div class="row">
+        <button id="btn-start" class="primary" disabled title="Ctrl+Enter">Open new chats</button>
+        <button id="btn-next" hidden class="primary">Next round</button>
+        <button id="btn-stop" hidden>Stop &amp; get the answer</button>
+        <button id="btn-abort-run" hidden class="ghost danger">Abort</button>
+        <span id="chats-hint" class="hint" aria-live="polite"></span>
+        <span id="mode-note" class="muted"></span>
+      </div>
+    </section>
+
+    <!-- Pause / resume -->
+    <section id="pause-card" class="card pause" hidden role="alert">
+      <div class="pause-head"><span class="icon">⏸</span><div><b id="pause-title">Paused</b><p id="pause-text"></p></div></div>
+      <div class="row">
+        <button id="btn-show-window" hidden>Show <span id="pause-side"></span> window</button>
+        <button id="btn-resume" class="primary">Resume</button>
+        <button id="btn-abort" class="ghost danger">Abort (keep transcript)</button>
+      </div>
+    </section>
+
+    <!-- Clarifying questions -->
+    <section id="questions-card" class="card questions" hidden>
+      <div class="pause-head"><span class="icon">❓</span><div><b id="q-title">They have questions before going on</b><p class="muted">Each AI gets only your answer to its own questions. Leave a box empty to let that AI assume.</p></div></div>
+      <div id="q-list" class="q-list"></div>
+      <div class="row">
+        <button id="btn-answer" class="primary">Send answers &amp; continue</button>
+        <button id="btn-skip" class="ghost">Skip, let them assume</button>
+      </div>
+    </section>
+
+    <section id="warnings" class="card warnings" hidden aria-live="polite"></section>
+
+    <!-- Live board -->
+    <section id="board" class="card board" hidden>
+      <div class="board-head"><b id="board-round">Opening</b><span id="board-time" class="muted"></span></div>
+      <div class="sides">
+        <div class="side chatgpt"><span class="dot"></span><b>ChatGPT</b><span class="what" id="b-chatgpt">—</span><span class="secs" id="t-chatgpt"></span></div>
+        <div class="side gemini"><span class="dot"></span><b>Gemini</b><span class="what" id="b-gemini">—</span><span class="secs" id="t-gemini"></span></div>
+      </div>
+      <p class="help">Keep the two debate windows open. Cover them or put them on another desktop, but don't minimise them: Gemini stops while minimised (Win+D minimises everything).</p>
+    </section>
+
+    <!-- Result -->
+    <section id="result" class="card result" hidden>
+      <p id="result-meta" class="meta"></p>
+      <div id="result-q" class="question" dir="auto"></div>
+      <h2>Final answer</h2>
+      <div id="answer" class="prose answer" dir="auto"></div>
+      <div class="row actions">
+        <button id="btn-copy-answer">Copy answer</button>
+        <button id="btn-dl-html">Download report</button>
+        <button id="btn-dl-md" class="ghost">Download Markdown</button>
+        <button id="btn-copy-md" class="ghost">Copy as Markdown</button>
+        <span id="copy-note" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="continue-row" class="row continue" hidden>
+        <span>Not settled?</span>
+        <button id="btn-continue" class="primary">Continue</button>
+        <input id="continue-n" type="number" min="1" max="10" value="2" aria-label="Extra rounds">
+        <span>more rounds in the same chats</span>
+      </div>
+      <details class="transcript-box">
+        <summary>How they got there <span id="round-count" class="muted"></span></summary>
+        <div id="transcript"></div>
+      </details>
+    </section>
+
+    <details class="card activity">
+      <summary>Activity <span id="log-count" class="muted"></span></summary>
+      <ol id="log" class="log"></ol>
+    </details>
+
+    <!-- Past -->
+    <section class="card">
+      <div class="section-head"><h2>Past debates</h2><button id="btn-clear-past" class="ghost small">Clear all</button></div>
+      <ul id="past" class="past"></ul>
+    </section>
+
+    <!-- Settings -->
+    <details class="card settings">
+      <summary>Settings</summary>
+      <form id="settings">
+        <div class="grid">
+          <label>Max rounds after the first answers <input type="number" name="maxRounds" min="1" max="10"></label>
+          <label>Reply timeout (minutes) <input type="number" name="timeoutMin" min="1" max="60"></label>
+          <label>Chats
+            <select name="chatMode"><option value="temporary">Temporary (not saved)</option><option value="normal">Normal (saved, tagged)</option></select>
+          </label>
+          <label>Tag for normal chats <input type="text" name="tag"></label>
+          <label>Final answer written by
+            <select name="summarizer"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select>
+          </label>
+          <label class="check"><input type="checkbox" name="stepMode"> Step by step (wait for "Next round")</label>
+          <label>Question rounds (times they may ask you questions; 0 = never) <input type="number" name="questionRounds" min="0" max="5"></label>
+        </div>
+        <details class="advanced">
+          <summary>Advanced: the instructions sent to the AIs</summary>
+          <p class="help">Placeholders: <code>{{question}}</code>, <code>{{opponent}}</code> (the other AI's reply), <code>{{outcome}}</code>. The round instructions must ask for a last line <code>STATUS: AGREED</code> / <code>STATUS: DISPUTED: …</code>, or the debate can never agree.</p>
+          <label>First message <textarea name="opening" rows="3"></textarea></label>
+          <label>Each round <textarea name="critique" rows="10"></textarea></label>
+          <label>Final answer <textarea name="summary" rows="8"></textarea></label>
+          <button type="button" id="btn-reset-prompts" class="ghost">Reset instructions to defaults</button>
+        </details>
+        <div class="row">
+          <button type="submit" class="primary">Save settings</button>
+          <span id="settings-note" class="muted" aria-live="polite"></span>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
