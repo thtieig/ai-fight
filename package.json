@@ -1,0 +1,6 @@
+{
+  "name": "ai-fight",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/" }
+}
