@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "AI Fight",
+  "version": "1.0.3",
+  "description": "Makes your own ChatGPT and Gemini chats debate a question until they agree, then shows the verdict.",
+  "permissions": ["storage", "unlimitedStorage", "tabs", "scripting", "notifications"],
+  "host_permissions": ["https://chatgpt.com/*", "https://gemini.google.com/*"],
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "action": { "default_title": "AI Fight" },
+  "icons": { "128": "icon128.png" }
+}
